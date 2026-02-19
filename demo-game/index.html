@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThinkingData Quest - Marketer Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&family=Pretendard:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Thinking Analytics SDK BEGIN -->
+    <!-- Thinking Analytics SDK BEGIN -->
+    <script src="./thinkingdata.umd.min.js"></script>
+    <script src="./tdcore.umd.min.js"></script>
+    <script src="./tdremoteconfig.umd.min.js"></script>
+    <script src="./tdstrategy.umd.min.js"></script>
+    <script>
+        window.__pendingTriggerMessages = [];
+
+        // TDApp init (TDAnalytics + TDRemoteconfig + TDStrategy)
+        try {
+            if (!window.TDApp || typeof window.TDApp.init !== 'function') {
+                throw new Error('TDApp SDK not found');
+            }
+
+            window.TDApp.init({
+                appId: 'd7b28cf45e4c4a75a7d811a5a61c85bc',
+                serverUrl: 'https://te-receiver-naver.thinkingdata.kr',
+                enableLog: true,
+                debugMode: 'debug',
+                send_method: 'ajax',
+                autoTrack: {
+                    pageShow: true,
+                    pageHide: true
+                },
+                templates: [
+                    { templateCode: 'td_strategy', mode: 'debug' }
+                ],
+                triggerListener: function (result) {
+                    if (window.onTriggerMessage) {
+                        window.onTriggerMessage(result);
+                    } else {
+                        window.__pendingTriggerMessages.push(result);
+                    }
+                }
+            });
+
+            // TDCore 통합 초기화 후 전역에서 분석 인스턴스 접근
+            window.ta = window.tdanalytics2024 || window.thinkingdata;
+            if (window.ta && typeof window.ta.login === 'function') {
+                window.ta.login('demo_user_001');
+            }
+            if (window.ta && typeof window.ta.quick === 'function') {
+                window.ta.quick('autoTrack');
+            }
+            console.log('TDApp Initialized');
+        } catch (e) {
+            console.error('SDK Init Failed:', e);
+        }
+
+        // 로드 성공 알림
+        window.addEventListener('load', function () {
+            if (window.onSDKLoad) window.onSDKLoad();
+        });
+    </script>
+    <!-- Thinking Analytics SDK END -->
+    <!-- Thinking Analytics SDK END -->
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Game Screen -->
+        <main class="game-screen" id="game-screen">
+            <header class="game-header">
+                <div class="user-info">
+                    <span class="avatar">🛡️</span>
+                    <span class="nickname">Marketer_Tester Lv.42</span>
+                </div>
+                <div class="currency">
+                    <span class="gold-icon">💰</span>
+                    <span id="gold-amount">1,000</span>
+                </div>
+            </header>
+
+            <div class="event-banner" id="event-banner">
+                <span id="banner-text">초심자 환영 이벤트 진행 중! 👋</span>
+            </div>
+
+            <div class="battle-area">
+                <div class="top-hud">
+                    <div class="hud-chip">WAVE 1/3</div>
+                    <div class="hud-chip">AUTO OFF</div>
+                </div>
+                <div class="monster" id="monster">
+                    <div class="hp-bar">
+                        <div class="hp-fill" id="monster-hp"></div>
+                    </div>
+                    <div class="monster-sprite">🐉</div>
+                    <div class="monster-name">레벨 <span id="monster-level">1</span> 드래곤</div>
+                </div>
+                <div class="player">⚔️</div>
+            </div>
+
+            <div class="game-actions">
+                <button class="btn-action" onclick="onClickAttack()">⚔️ 공격하기</button>
+                <div class="skill-bar">
+                    <button class="skill-slot">1</button>
+                    <button class="skill-slot">2</button>
+                    <button class="skill-slot">3</button>
+                    <button class="skill-slot">4</button>
+                    <button class="skill-slot">ULT</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar / Admin Dashboard for Marketer -->
+        <aside class="admin-panel">
+            <div class="admin-header">
+                <h3>📊 Marketer Analytics View</h3>
+                <p>SDK가 수집하는 실시간 데이터</p>
+            </div>
+
+            <div class="log-container">
+                <div class="log-header">Recent Events (<code>ta.track</code>)</div>
+                <div id="event-logs" class="logs">
+                    <div class="log-item system">SDK Initialized...</div>
+                </div>
+            </div>
+
+            <div class="config-status">
+                <div class="admin-panel">
+                    <h3>🛠️ Server Simulator (Admin)</h3>
+                    <p class="desc">ThinkingEngine의 설정을 여기에 입력하여<br>서버 내려오는 값(Remote Config)을 시뮬레이션하세요.</p>
+
+                    <div class="config-group">
+                        <div class="config-item">
+                            <span class="label">할인율 (Promo Rate)</span>
+                            <div class="input-group">
+                                <input type="number" id="input-rate" value="50" placeholder="e.g. 30">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="config-item">
+                            <span class="label">노출 시점 (Trigger Level)</span>
+                            <div class="input-group">
+                                <input type="number" id="input-level" value="7" placeholder="e.g. 5">
+                                <span class="unit">Lv</span>
+                            </div>
+                        </div>
+                        <button class="btn-sync" onclick="syncServerConfig()">🔄 서버 설정 동기화 (Sync)</button>
+                    </div>
+                </div>
+
+                <div class="webhook-config">
+                    <div class="config-item">
+                        <span class="label">Webhook URL</span>
+                        <div class="input-group webhook-group">
+                            <input type="text" id="input-webhook-url" placeholder="https://webhook.site/..."/>
+                        </div>
+                        <div class="webhook-actions">
+                            <button class="btn-tool" onclick="saveWebhookConfig()">💾 Webhook URL 저장</button>
+                            <button class="btn-tool" onclick="resetWebhookConfig()">♻️ 기본 URL 복원</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="marketing-tools">
+                    <button class="btn-tool" onclick="startSalesDemoMode()">🚀 세일즈 데모 모드 시작</button>
+                    <button class="btn-tool" onclick="onClickStore()">🛒 상점 열기 (구매 이벤트)</button>
+                    <button class="btn-tool" onclick="checkBridgeNow()">🧲 브릿지 즉시 확인</button>
+                    <button class="btn-tool" onclick="sendMonsterKillTwice()">⚡ monster_kill 2회 전송</button>
+                    <button class="btn-tool" onclick="simulateClientTrigger()">🧪 클라이언트 트리거 강제 테스트</button>
+                </div>
+        </aside>
+
+        <!-- Store Modal -->
+        <div id="store-modal" class="modal">
+            <div class="modal-content">
+                <h2>📦 데모 상점</h2>
+                <div class="product-card">
+                    <div class="product-info">
+                        <strong>전설의 검 패키지</strong>
+                        <p>5,000 Gold</p>
+                    </div>
+                    <button class="btn-buy" onclick="onBuyProduct('legendary_sword', 5000)">구매하기</button>
+                </div>
+
+                <button class="btn-close" onclick="closeStore()">닫기</button>
+            </div>
+        </div>
+
+        <!-- Payment Push Popup -->
+        <div id="promo-popup" class="engage-overlay">
+            <div class="engage-popup push-simple">
+                <div class="engage-close" onclick="closePromo()">×</div>
+                <div class="push-badge">LIMITED OFFER</div>
+                <h2>지금 결제하면 즉시 강화</h2>
+                <p id="promo-copy">전설 패키지를 특별가로 구매하고 전투력을 바로 올리세요.</p>
+                <button class="btn-engage-action push-cta" onclick="applyPromo()">지금 결제하기</button>
+            </div>
+        </div>
+
+        <!-- In-App Message Overlay (Engage) -->
+        <div id="engage-overlay" class="engage-overlay">
+            <div class="engage-popup">
+                <div class="engage-close" onclick="closeEngage()">×</div>
+                <div class="engage-image" id="engage-image"></div>
+                <h2 id="engage-title">특별 오퍼!</h2>
+                <p id="engage-body">지금 구매하시면 20% 할인 혜택을 드립니다.</p>
+                <button class="btn-engage-action" onclick="closeEngage()">지금 확인하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>

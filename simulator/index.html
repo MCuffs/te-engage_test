@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThinkingData Config Center Simulator</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo">ThinkingData <span>Config Center Simulator</span></div>
+        <div style="font-size: 0.9rem; color: var(--text-muted);">
+            Game Service Scenario: <strong style="color: var(--text-main);">Fantasy Warrior</strong>
+        </div>
+    </header>
+
+    <main>
+        <!-- 좌측: 어드민 대시보드 (설정 파트) -->
+        <section class="dashboard-panel">
+            <h2 class="section-title">🛠️ Admin Dashboard (Dashboard)</h2>
+
+            <div id="step-1" class="step-card active">
+                <div class="step-title"><span class="step-number">1</span> <strong>Config Item</strong> (모듈 정의)</div>
+                <div class="form-group">
+                    <label>Module ID <span style="color: var(--accent); cursor: help;"
+                            title="ID는 SDK 연동의 기준점이므로 생성 후 변경이 불가능합니다.">⚠️ Immutable</span></label>
+                    <input type="text" value="game_balance_settings" disabled>
+                    <label>Description</label>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">게임의 주요 밸런스 및 UI 설정을 관리하는 그룹입니다.</div>
+                </div>
+                <button class="btn-primary" onclick="nextStep(2)">다음 단계: Template 설계</button>
+            </div>
+
+            <div id="step-2" class="step-card disabled">
+                <div class="step-title"><span class="step-number">2</span> <strong>Config Template</strong> (데이터 구조)
+                </div>
+                <div class="form-group">
+                    <label>Template Name <span style="color: var(--accent); cursor: help;"
+                            title="배포 중인 전략이 있을 경우 구조 변경이 차단됩니다.">⚠️ Locked when Live</span></label>
+                    <input type="text" value="Warrior_UI_Settings" disabled>
+                    <div
+                        style="font-size: 0.8rem; color: var(--text-muted); background: #000; padding: 0.5rem; margin-top: 0.5rem; font-family: 'JetBrains Mono';">
+                        {
+                        "banner_text": "string",
+                        "bg_color": "hex",
+                        "boss_level": "number",
+                        "image_url": "string"
+                        }
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="nextStep(3)">다음 단계: Strategy 설정</button>
+            </div>
+
+            <div id="step-3" class="step-card disabled">
+                <div class="step-title"><span class="step-number">3</span> <strong>Config Strategy</strong> (실제 배포 값)
+                </div>
+                <div class="form-group">
+                    <label>Banner Text Content</label>
+                    <input type="text" id="input-banner" value="GRAND OPEN: 50% SALE!">
+
+                    <label>App Background Theme</label>
+                    <select id="input-bg">
+                        <option value="linear-gradient(135deg, #1e3a8a, #1d4ed8)">Default Blue</option>
+                        <option value="linear-gradient(135deg, #7c2d12, #b91c1c)">Event Red</option>
+                        <option value="linear-gradient(135deg, #064e3b, #059669)">Season Green</option>
+                    </select>
+
+                    <label>Boss Difficulty (Level)</label>
+                    <input type="number" id="input-level" value="50">
+
+                    <label>Target Audience</label>
+                    <select disabled>
+                        <option>All Users (Current)</option>
+                        <option>paid_user only</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="btn-release" onclick="releaseConfig()">🚀 Release (배포 실행)</button>
+            </div>
+
+            <div class="engage-controls">
+                <h2 class="section-title">📣 Engage Comparison</h2>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                    Engage는 이미지나 메시지를 자유롭게 바꿀 수 있습니다.
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <button class="btn-primary" style="margin-top:0; background: #be185d; flex:1;"
+                        onclick="showEngagePopup('sale')">
+                        이미지 A 배포
+                    </button>
+                    <button class="btn-primary" style="margin-top:0; background: #be185d; flex:1;"
+                        onclick="showEngagePopup('new')">
+                        이미지 B 배포
+                    </button>
+                </div>
+            </div>
+
+            <div class="info-box" id="info-status">
+                <strong>Status:</strong> 대시보드 작업을 시작하세요. <br>
+                Config Center 흐름을 따라가며 게임 화면의 변화를 지켜보세요.
+            </div>
+        </section>
+
+        <!-- 우측: 게임 앱 화면 (반영 파트) -->
+        <section class="app-simulation">
+            <div class="app-panel">
+                <div class="app-screen">
+                    <div class="game-header">
+                        <div class="badge badge-blue">LV. <span id="display-level-header">50</span></div>
+                        <div style="font-weight: bold; font-size: 0.8rem;">WARRIOR SAGA</div>
+                        <div style="color: var(--accent);">💰 1,200G</div>
+                    </div>
+
+                    <div class="game-content">
+                        <div class="event-banner" id="display-banner">
+                            GRAND OPEN: 50% SALE!
+                        </div>
+
+                        <div class="character-zone">
+                            <div class="hero" id="display-hero"></div>
+                            <div style="margin-top: 1rem; font-weight: bold; font-size: 1.1rem;">Golden Knight</div>
+                            <div class="difficulty-tag">BOSS LV. <span id="display-level-tag">50</span></div>
+                        </div>
+
+                        <div style="width: 100%; display: flex; gap: 0.5rem;">
+                            <button
+                                style="flex: 1; padding: 0.8rem; background: #374151; border: none; border-radius: 0.5rem; color: white; font-weight: bold;">ATTACK</button>
+                            <button
+                                style="flex: 1; padding: 0.8rem; background: #374151; border: none; border-radius: 0.5rem; color: white; font-weight: bold;">SKILL</button>
+                        </div>
+                    </div>
+
+                    <!-- Engage Popup Layer -->
+                    <div id="engage-layer">
+                        <div class="popup" id="engage-popup">
+                            <div id="popup-img"
+                                style="width: 100%; height: 100px; background: #ddd; border-radius: 0.5rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; color: #666;">
+                                IMAGE ASSET
+                            </div>
+                            <div class="popup-title" id="popup-title">🔥 초특가 강화 패키지!</div>
+                            <div class="popup-body" id="popup-body">지금 바로 한정판 전설의 검 세트를 만나보세요. 30분 뒤 종료됩니다!</div>
+                            <button class="btn-popup" onclick="hideEngagePopup()">확인</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 1rem; color: var(--text-muted); font-size: 0.9rem;">
+                Mobile App View (Real-time Reflection)
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function nextStep(step) {
+            document.querySelectorAll('.step-card').forEach(card => card.classList.remove('active'));
+            const nextCard = document.getElementById('step-' + step);
+            nextCard.classList.remove('disabled');
+            nextCard.classList.add('active');
+
+            const info = document.getElementById('info-status');
+            if (step === 2) {
+                info.innerHTML = "<strong>Status:</strong> [Template 설정 중] 데이터 규격을 정하고 있습니다.";
+            } else if (step === 3) {
+                info.innerHTML = "<strong>Status:</strong> [Strategy 설정 중] 이제 실제 값을 입력하고 배포할 준비가 되었습니다.";
+            }
+        }
+
+        function releaseConfig() {
+            const bannerVal = document.getElementById('input-banner').value;
+            const bgVal = document.getElementById('input-bg').value;
+            const levelVal = document.getElementById('input-level').value;
+
+            // 시뮬레이션: 기기 내부 데이터 업데이트 반영 (Config Fetching)
+            const app = document.querySelector('.app-screen');
+            app.classList.add('reflecting');
+
+            setTimeout(() => {
+                document.getElementById('display-banner').innerText = bannerVal;
+                document.getElementById('display-banner').style.background = bgVal;
+                document.getElementById('display-level-header').innerText = levelVal;
+                document.getElementById('display-level-tag').innerText = levelVal;
+
+                // 난이도에 따른 캐릭터 이펙트 변화 샘플
+                const hero = document.getElementById('display-hero');
+                if (parseInt(levelVal) > 80) {
+                    hero.style.background = "#dc2626"; // 고레벨은 붉은색
+                    hero.style.boxShadow = "0 0 20px rgba(220, 38, 38, 0.6)";
+                } else {
+                    hero.style.background = "#10b981";
+                    hero.style.boxShadow = "0 0 20px rgba(16, 185, 129, 0.4)";
+                }
+
+                app.classList.remove('reflecting');
+
+                const info = document.getElementById('info-status');
+                info.innerHTML = "<strong>Status:</strong> <span style='color: var(--success);'>Success!</span> 설정값이 앱에 실시간으로 반영되었습니다. (배포 완료)";
+            }, 600);
+        }
+
+        function showEngagePopup(type) {
+            const popup = document.getElementById('engage-popup');
+            const pImg = document.getElementById('popup-img');
+            const pTitle = document.getElementById('popup-title');
+
+            if (type === 'sale') {
+                pImg.style.background = "linear-gradient(45deg, #f59e0b, #fbbf24)";
+                pImg.innerText = "💰 SALE 50% BANNER";
+                pTitle.innerText = "🔥 초특가 강화 패키지!";
+            } else {
+                pImg.style.background = "linear-gradient(45deg, #3b82f6, #60a5fa)";
+                pImg.innerText = "✨ NEW ITEM BANNER";
+                pTitle.innerText = "🆕 신규 캐릭터 등장!";
+            }
+
+            popup.classList.add('show');
+
+            const info = document.getElementById('info-status');
+            info.innerHTML = "<strong>Status:</strong> <span style='color: #fb7185;'>Engage Trigger!</span> 전략 설정에서 지정한 이미지 URL을 팝업에 실시간 반영했습니다.";
+        }
+
+        function hideEngagePopup() {
+            const popup = document.getElementById('engage-popup');
+            popup.classList.remove('show');
+        }
+    </script>
+</body>
+
+</html>
